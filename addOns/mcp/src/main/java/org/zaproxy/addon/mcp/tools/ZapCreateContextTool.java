@@ -72,6 +72,10 @@ public class ZapCreateContextTool implements McpTool {
                 InputSchema.PropertyDef.ofStringArray(
                         Constant.messages.getString(
                                 "mcp.tool.createcontext.param.excluderegexes")));
+        properties.put(
+                "replace",
+                InputSchema.PropertyDef.ofString(
+                        Constant.messages.getString("mcp.tool.createcontext.param.replace")));
         return new InputSchema(properties, List.of("name", "url"));
     }
 
@@ -100,19 +104,24 @@ public class ZapCreateContextTool implements McpTool {
 
         List<String> includeRegexes = arguments.getList("include_regexes");
         List<String> excludeRegexes = arguments.getList("exclude_regexes");
+        McpContexts.validateRegexes(includeRegexes, "include_regexes");
+        McpContexts.validateRegexes(excludeRegexes, "exclude_regexes");
+        boolean replace = Boolean.parseBoolean(arguments.getString("replace"));
 
-        String nameFinal = name;
-        String urlFinal = url;
+        Session session = Model.getSingleton().getSession();
+        Context existing = session.getContext(name);
+        if (existing != null && !replace) {
+            throw new McpToolException(
+                    Constant.messages.getString("mcp.tool.createcontext.error.exists", name));
+        }
 
         try {
-            Session session = Model.getSingleton().getSession();
-            Context existing = session.getContext(nameFinal);
             if (existing != null) {
                 session.deleteContext(existing);
             }
-            Context context = session.getNewContext(nameFinal);
+            Context context = session.getNewContext(name);
 
-            context.addIncludeInContextRegex(urlFinal + ".*");
+            context.addIncludeInContextRegex(McpContexts.urlPrefixRegex(url));
             for (String regex : includeRegexes) {
                 if (regex != null && !regex.isBlank()) {
                     context.addIncludeInContextRegex(regex.trim());

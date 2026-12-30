@@ -19,10 +19,18 @@ Get basic ZAP information.
 <H2>zap_create_context</H2>
 Create a ZAP context with the given name, URL and optional include/exclude regexes.
 <p>
-Parameters: <code>name</code>, <code>url</code>, and optionally <code>include_regexes</code>, <code>exclude_regexes</code>
+Parameters: <code>name</code>, <code>url</code>, and optionally <code>include_regexes</code>, <code>exclude_regexes</code>, <code>replace</code>
+<p>
+Fails if a context with the same name already exists, unless <code>replace</code> is <code>true</code>, in which case the existing context is deleted
+and recreated, including its users and authentication settings.
 
+<H2 id="urltargets">URL targets</H2>
+When <code>zap_start_spider</code>, <code>zap_start_ajax_spider</code> or <code>zap_start_active_scan</code> is given a URL as its target,
+it reuses the context that an earlier call created for exactly that URL, otherwise it creates a new context named after the URL
+(for example <code>example.com</code>, or <code>example.com-2</code> if that name is already in use).
+Existing contexts are never changed or deleted. Characters in the URL that have a meaning in regexes, such as <code>.</code> and <code>?</code>, are escaped.
 <H2>zap_start_spider</H2>
-Start the spider. The target can be a URL (creates a temporary context) or the name of an existing context. Returns a scan_id for use with zap_stop_spider and zap_get_spider_status.
+Start the spider. The target can be a URL (see <a href="#urltargets">URL targets</a>) or the name of an existing context. Returns a scan_id for use with zap_stop_spider and zap_get_spider_status.
 <p>
 Parameters: <code>target</code> - a URL or context name
 
@@ -37,7 +45,7 @@ Get the status of the spider plan.
 Parameters: <code>scan_id</code> - the ID returned by zap_start_spider
 
 <H2>zap_start_ajax_spider</H2>
-Start the AJAX spider. The target can be a URL (creates a temporary context) or the name of an existing context. Returns a scan_id for use with zap_stop_ajax_spider and zap_get_ajax_spider_status.
+Start the AJAX spider. The target can be a URL (see <a href="#urltargets">URL targets</a>) or the name of an existing context. Returns a scan_id for use with zap_stop_ajax_spider and zap_get_ajax_spider_status.
 <p>
 Parameters: <code>target</code> - a URL or context name
 
@@ -52,7 +60,7 @@ Get the status of the AJAX spider plan.
 Parameters: <code>scan_id</code> - the ID returned by zap_start_ajax_spider
 
 <H2>zap_start_active_scan</H2>
-Start the active scan. The target can be a URL (creates a temporary context) or the name of an existing context. Optionally specify a scan policy. The target URL should be in the sites tree (spider first). Returns a scan_id for use with zap_stop_active_scan and zap_get_active_scan_status.
+Start the active scan. The target can be a URL (see <a href="#urltargets">URL targets</a>) or the name of an existing context. Optionally specify a scan policy. The target URL should be in the sites tree (spider first). Returns a scan_id for use with zap_stop_active_scan and zap_get_active_scan_status.
 <p>
 Parameters: <code>target</code> - a URL or context name, optionally <code>policy</code> - scan policy name (see <code>zap://scan-policies</code>)
 

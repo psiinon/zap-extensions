@@ -4,6 +4,13 @@ All notable changes to this add-on will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
+### Changed
+- `zap_create_context` fails if a context with the same name exists, unless the new `replace` parameter is `true`.
+
+### Fixed
+- The scan tools no longer delete an existing context with the same name as a URL target, they reuse the context created for that URL or create one with a unique name.
+- Escape regex characters in URL targets when creating contexts.
+- Report which regex is invalid in `zap_create_context`.
 
 
 ## [0.5.0] - 2026-12-02

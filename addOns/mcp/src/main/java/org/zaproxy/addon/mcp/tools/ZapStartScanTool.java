@@ -22,7 +22,6 @@ package org.zaproxy.addon.mcp.tools;
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.apache.logging.log4j.LogManager;
@@ -94,14 +93,7 @@ public abstract class ZapStartScanTool implements McpTool {
                                     getMessageKeyPrefix() + ".error.invalidurl", target),
                             e);
                 }
-                String contextName = urlToContextName(target);
-                Context existing = session.getContext(contextName);
-                if (existing != null) {
-                    session.deleteContext(existing);
-                }
-                context = session.getNewContext(contextName);
-                context.addIncludeInContextRegex(target + ".*");
-                session.saveContext(context);
+                context = McpContexts.getOrCreateUrlContext(session, target);
                 plan.getEnv().addContext(context);
             } else {
                 context = session.getContext(target);
@@ -152,17 +144,6 @@ public abstract class ZapStartScanTool implements McpTool {
     private static boolean isUrl(String target) {
         String t = target.toLowerCase().trim();
         return t.startsWith("http://") || t.startsWith("https://");
-    }
-
-    private static String urlToContextName(String url) {
-        String result = url.trim();
-        String resultLc = result.toLowerCase(Locale.ROOT);
-        if (resultLc.startsWith("https://")) {
-            result = result.substring(8);
-        } else if (resultLc.startsWith("http://")) {
-            result = result.substring(7);
-        }
-        return result.isEmpty() ? url : result;
     }
 
     /**
